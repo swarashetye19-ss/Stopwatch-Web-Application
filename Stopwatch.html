@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prodigy Stopwatch Pro</title>
+    <style>
+        /* CSS IMPROVEMENTS */
+        :root {
+            --bg: #0f172a;
+            --glass: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #1e293b, #0f172a);
+            color: var(--text);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .stopwatch-card {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 2.5rem;
+            border-radius: 2rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            width: 320px;
+        }
+
+        .timer-display {
+            font-family: monospace;
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin: 1.5rem 0;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #334155;
+            color: white;
+        }
+
+        button:hover { background: #475569; transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+
+        #startBtn { background: #0ea5e9; grid-column: span 2; }
+        #startBtn:hover { background: #38bdf8; }
+        
+        #pauseBtn { background: #f59e0b; display: none; grid-column: span 2; }
+
+        .laps-container {
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .lap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="stopwatch-card">
+    <div style="font-size: 0.7rem; letter-spacing: 2px; opacity: 0.6;">PRODIGY INFOTECH</div>
+    <div class="timer-display" id="display">00:00.00</div>
+    
+    <div class="button-group">
+        <button id="startBtn">START</button>
+        <button id="pauseBtn">PAUSE</button>
+        <button id="lapBtn">LAP</button>
+        <button id="resetBtn">RESET</button>
+    </div>
+
+    <div class="laps-container" id="laps"></div>
+</div>
+
+<script>
+    // JAVASCRIPT LOGIC
+    let startTime;
+    let elapsedTime = 0;
+    let timerInterval;
+
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const lapBtn = document.getElementById('lapBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const lapsList = document.getElementById('laps');
+
+    function timeToString(time) {
+        let mm = Math.floor(time / 60000);
+        let ss = Math.floor((time % 60000) / 1000);
+        let ms = Math.floor((time % 1000) / 10);
+        return (
+            (mm <= 9 ? "0" + mm : mm) + ":" +
+            (ss <= 9 ? "0" + ss : ss) + "." +
+            (ms <= 9 ? "0" + ms : ms)
+        );
+    }
+
+    startBtn.addEventListener('click', () => {
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+            elapsedTime = Date.now() - startTime;
+            display.textContent = timeToString(elapsedTime);
+        }, 10);
+        startBtn.style.display = 'none';
+        pauseBtn.style.display = 'block';
+    });
+
+    pauseBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        startBtn.style.display = 'block';
+        pauseBtn.style.display = 'none';
+    });
+
+    resetBtn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        elapsedTime = 0;
+        display.textContent = "00:00.00";
+        lapsList.innerHTML = "";
+        startBtn.style.display = 'block';
+        pauseBtn.style.display = 'none';
+    });
+
+    lapBtn.addEventListener('click', () => {
+        if (elapsedTime > 0) {
+            const lapDiv = document.createElement('div');
+            lapDiv.className = 'lap-item';
+            lapDiv.innerHTML = `<span>Lap ${lapsList.children.length + 1}</span> <span>${timeToString(elapsedTime)}</span>`;
+            lapsList.prepend(lapDiv);
+        }
+    });
+</script>
+
+</body>
+</html>
